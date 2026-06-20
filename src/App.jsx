@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import NotFoundPage from './components/common/NotFoundPage';
 
 import LayoutWrapper from './layout/LayoutWrapper';
 import { useUser } from "./context/UserContext";
@@ -97,8 +98,8 @@ function App() {
             </div>
           } />
 
-          {/* Catch all route - redirect to dashboard or login */}
-          <Route path="*" element={<Navigate to={userRole === 'admin' ? "/dashboard" : "/login"} replace />} />
+          {/* Catch all route - show 404 page */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Router>
     </div>
