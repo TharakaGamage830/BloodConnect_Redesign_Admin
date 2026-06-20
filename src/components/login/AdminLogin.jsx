@@ -103,7 +103,7 @@ const AdminLogin = () => {
         setUser(userData);
         login(userData);
         
-        navigate("/admin/dashboard", { replace: true });
+        navigate("/dashboard", { replace: true });
       }
     } catch (err) {
       const errorMsg = err.response?.data?.message || 
@@ -251,19 +251,6 @@ const AdminLogin = () => {
                 )}
               </button>
             </form>
-
-            {/* Link back to user login */}
-            <div className="divider">
-              <span>User Login</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/login')}
-              className="quick-link-btn"
-              style={{ width: '100%' }}
-            >
-              Go to Member Login Portal
-            </button>
           </div>
         </div>
       </div>

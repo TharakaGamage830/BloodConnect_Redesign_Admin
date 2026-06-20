@@ -71,7 +71,7 @@ const Sidebar = ({ userRole, user, activePage, onPageChange, isMobileOpen, onMob
     let path = "";
     switch (userRole) {
       case "admin":
-        path = `/admin/${item.id}`;
+        path = `/${item.id}`;
         break;
       case "donor":
         path = `/donor/${item.id}`;
