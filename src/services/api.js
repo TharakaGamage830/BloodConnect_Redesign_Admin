@@ -19,15 +19,27 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Handle response errors (only 401 logout)
+// Handle response errors (401 = session expired)
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Token invalid or expired
+      // Token invalid or expired — clear all auth data
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
+      localStorage.removeItem('userId');
+      localStorage.removeItem('userRole');
+      localStorage.removeItem('userEmail');
+      localStorage.removeItem('userName');
+      localStorage.removeItem('userDistrict');
+      localStorage.removeItem('userBloodGroup');
+      
+      // Only redirect if not already on login page
+      const currentPath = window.location.pathname;
+      if (!currentPath.includes('/login')) {
+        alert('Your session has expired. Please log in again.');
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }
