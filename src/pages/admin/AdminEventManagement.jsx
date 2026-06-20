@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Eye, Calendar, CheckCircle, Users, X } from 'lucide-react';
 import { adminService } from '../../services/adminService';
+import { toast } from 'react-toastify';
 
 
 const PopupView = ({ 
@@ -32,7 +33,7 @@ const PopupView = ({
 
   const handleReject = async () => {
     if (!rejectionNote.trim()) {
-      alert('Please provide a reason for rejection');
+      toast.error('Please provide a reason for rejection');
       return;
     }
     setProcessing(true);
@@ -361,10 +362,10 @@ const AdminEventManagement = () => {
         approvedEvents: prev.approvedEvents + 1
       }));
       setShowEventPopup(false);
-      alert('Event approved successfully!');
+      toast.success('Event approved successfully!');
     } catch (err) {
       console.error('Error approving event:', err);
-      alert(err.response?.data?.message || 'Failed to approve event');
+      toast.error(err.response?.data?.message || 'Failed to approve event');
     }
   };
 
@@ -377,10 +378,10 @@ const AdminEventManagement = () => {
         pendingEvents: prev.pendingEvents - 1
       }));
       setShowEventPopup(false);
-      alert('Event rejected successfully!');
+      toast.success('Event rejected successfully!');
     } catch (err) {
       console.error('Error rejecting event:', err);
-      alert(err.response?.data?.message || 'Failed to reject event');
+      toast.error(err.response?.data?.message || 'Failed to reject event');
     }
   };
 

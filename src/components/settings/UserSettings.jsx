@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Lock, User, Bell, Shield, Eye, EyeOff, Save, X, ArrowLeft} from 'lucide-react';
 import { userService } from '../../services/userService';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const UserSettings = () => {
   const [loading, setLoading] = useState(false);
@@ -63,8 +64,11 @@ const UserSettings = () => {
   };
 
   const showMessage = (type, text) => {
-    setMessage({ type, text });
-    setTimeout(() => setMessage({ type: '', text: '' }), 5000);
+    if (type === 'success') {
+      toast.success(text);
+    } else {
+      toast.error(text);
+    }
   };
 
   const handlePasswordChange = async () => {
@@ -133,14 +137,6 @@ const UserSettings = () => {
 
   return (
     <div className="settings-page">
-      {message.text && (
-        <div className={`message ${message.type}`}>
-          {message.text}
-          <button className="close-message" onClick={() => setMessage({ type: '', text: '' })}>
-            <X size={16} />
-          </button>
-        </div>
-      )}
 
       <div className="settings-container">
         <div className="page-header">

@@ -1,6 +1,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import NotFoundPage from './components/common/NotFoundPage';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import LayoutWrapper from './layout/LayoutWrapper';
 import { useUser } from "./context/UserContext";
@@ -35,6 +37,7 @@ function App() {
 
   return (
     <div>
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} closeOnClick pauseOnHover />
       <Router>
         <Routes>
           {/* Public routes */}

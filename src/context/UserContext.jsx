@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
+import { toast } from "react-toastify";
 
 export const UserContext = createContext();
 
@@ -47,7 +48,7 @@ export const UserProvider = ({ children }) => {
     // Validate that we have required fields
     if (!id || !userData.role || !userData.token) {
       console.error("Invalid user data received during login:", userData);
-      alert("Login failed: Missing required user data. Please try again.");
+      toast.error("Login failed: Missing required user data. Please try again.");
       return;
     }
 

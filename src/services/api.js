@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { toast } from 'react-toastify';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
@@ -37,7 +38,7 @@ api.interceptors.response.use(
       // Only redirect if not already on login page
       const currentPath = window.location.pathname;
       if (!currentPath.includes('/login')) {
-        alert('Your session has expired. Please log in again.');
+        toast.error('Your session has expired. Please log in again.');
         window.location.href = '/login';
       }
     }
