@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { io } from 'socket.io-client';
 import { useAdmin } from './AdminContext';
+import { authService } from '../services/authService';
 import { AlertCircle, X, MapPin, Droplets, Calendar } from 'lucide-react';
 
 const SocketContext = createContext();
@@ -13,6 +14,38 @@ export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
   const { user } = useAdmin();
   const [activeAlerts, setActiveAlerts] = useState([]);
+  const [compatibility, setCompatibility] = useState({});
+  const compatibilityRef = useRef({});
+
+  // Maintain the latest compatibility map inside a ref to avoid stale closure in socket listener
+  compatibilityRef.current = compatibility;
+
+  useEffect(() => {
+    const fetchCompatibilities = async () => {
+      try {
+        const bloodGroups = await authService.getBloodGroups();
+        const map = {};
+        bloodGroups.forEach(bg => {
+          map[bg.name] = bg.donatesTo;
+        });
+        setCompatibility(map);
+      } catch (err) {
+        console.error('Failed to load blood compatibility in SocketContext:', err);
+        // Fallback
+        setCompatibility({
+          'O': ['O', 'O+', 'A', 'A+', 'B', 'B+', 'AB', 'AB+'],
+          'O+': ['O+', 'A+', 'B+', 'AB+'],
+          'A': ['A', 'A+', 'AB', 'AB+'],
+          'A+': ['A+', 'AB+'],
+          'B': ['B', 'B+', 'AB', 'AB+'],
+          'B+': ['B+', 'AB+'],
+          'AB': ['AB', 'AB+'],
+          'AB+': ['AB+']
+        });
+      }
+    };
+    fetchCompatibilities();
+  }, []);
 
   useEffect(() => {
     if (!user) {
@@ -44,22 +77,10 @@ export const SocketProvider = ({ children }) => {
       
       // Only alert if the logged-in user is a donor and blood types are compatible
       if (user.role === 'donor') {
-        // Simple compatibility check
-        const compatibility = {
-          'O': ['O', 'O+', 'A', 'A+', 'B', 'B+', 'AB', 'AB+'],
-          'O+': ['O+', 'A+', 'B+', 'AB+'],
-          'A': ['A', 'A+', 'AB', 'AB+'],
-          'A+': ['A+', 'AB+'],
-          'B': ['B', 'B+', 'AB', 'AB+'],
-          'B+': ['B+', 'AB+'],
-          'AB': ['AB', 'AB+'],
-          'AB+': ['AB+']
-        };
-        
         const donorBloodGroup = user.bloodGroup;
         const requestedBloodGroup = data.bloodGroup;
         
-        const isCompatible = compatibility[donorBloodGroup]?.includes(requestedBloodGroup);
+        const isCompatible = compatibilityRef.current[donorBloodGroup]?.includes(requestedBloodGroup);
         
         if (isCompatible) {
           // Add alert to local list

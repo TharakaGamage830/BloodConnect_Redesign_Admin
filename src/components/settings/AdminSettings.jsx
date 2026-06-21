@@ -1,6 +1,8 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Lock, User, Bell, Shield, Eye, EyeOff, Save, X, ArrowLeft} from 'lucide-react';
 import { adminService } from '../../services/adminService';
+import { authService } from '../../services/authService';
+import { validatePhone } from '../../utils/validation';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
@@ -39,17 +41,30 @@ const AdminSettings = () => {
     showEmail: false
   });
 
-  const districts = [
-    'Colombo', 'Gampaha', 'Kalutara', 'Kandy', 'Matale', 'Nuwara Eliya',
-    'Galle', 'Matara', 'Hambantota', 'Jaffna', 'Kilinochchi', 'Mannar',
-    'Vavuniya', 'Mullaitivu', 'Batticaloa', 'Ampara', 'Trincomalee',
-    'Kurunegala', 'Puttalam', 'Anuradhapura', 'Polonnaruwa', 'Badulla',
-    'Moneragala', 'Ratnapura', 'Kegalle'
-  ];
+  const [districts, setDistricts] = useState([]);
 
   useEffect(() => {
     fetchAdminSettings();
+    fetchDistricts();
   }, []);
+
+  const fetchDistricts = async () => {
+    try {
+      const data = await authService.getDistricts();
+      const sortedNames = data.map(d => d.name).sort();
+      setDistricts(sortedNames);
+    } catch (error) {
+      console.error('Error fetching districts:', error);
+      // Fallback districts list
+      setDistricts([
+        'Colombo', 'Gampaha', 'Kalutara', 'Kandy', 'Matale', 'Nuwara Eliya',
+        'Galle', 'Matara', 'Hambantota', 'Jaffna', 'Kilinochchi', 'Mannar',
+        'Vavuniya', 'Mullaitivu', 'Batticaloa', 'Ampara', 'Trincomalee',
+        'Kurunegala', 'Puttalam', 'Anuradhapura', 'Polonnaruwa', 'Badulla',
+        'Moneragala', 'Ratnapura', 'Kegalle'
+      ]);
+    }
+  };
 
   const fetchAdminSettings = async () => {
     try {
@@ -100,6 +115,12 @@ const AdminSettings = () => {
   };
 
   const handleProfileUpdate = async () => {
+    const phoneError = validatePhone(profileData.phone);
+    if (phoneError) {
+      showMessage('error', phoneError);
+      return;
+    }
+
     try {
       setLoading(true);
       await adminService.updateProfile(profileData);
