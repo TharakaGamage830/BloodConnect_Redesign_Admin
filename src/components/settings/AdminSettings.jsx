@@ -55,14 +55,7 @@ const AdminSettings = () => {
       setDistricts(sortedNames);
     } catch (error) {
       console.error('Error fetching districts:', error);
-      // Fallback districts list
-      setDistricts([
-        'Colombo', 'Gampaha', 'Kalutara', 'Kandy', 'Matale', 'Nuwara Eliya',
-        'Galle', 'Matara', 'Hambantota', 'Jaffna', 'Kilinochchi', 'Mannar',
-        'Vavuniya', 'Mullaitivu', 'Batticaloa', 'Ampara', 'Trincomalee',
-        'Kurunegala', 'Puttalam', 'Anuradhapura', 'Polonnaruwa', 'Badulla',
-        'Moneragala', 'Ratnapura', 'Kegalle'
-      ]);
+      toast.error('Failed to load districts list.');
     }
   };
 

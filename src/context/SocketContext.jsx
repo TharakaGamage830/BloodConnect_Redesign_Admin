@@ -31,17 +31,6 @@ export const SocketProvider = ({ children }) => {
         setCompatibility(map);
       } catch (err) {
         console.error('Failed to load blood compatibility in SocketContext:', err);
-        // Fallback
-        setCompatibility({
-          'O': ['O', 'O+', 'A', 'A+', 'B', 'B+', 'AB', 'AB+'],
-          'O+': ['O+', 'A+', 'B+', 'AB+'],
-          'A': ['A', 'A+', 'AB', 'AB+'],
-          'A+': ['A+', 'AB+'],
-          'B': ['B', 'B+', 'AB', 'AB+'],
-          'B+': ['B+', 'AB+'],
-          'AB': ['AB', 'AB+'],
-          'AB+': ['AB+']
-        });
       }
     };
     fetchCompatibilities();
