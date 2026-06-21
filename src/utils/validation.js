@@ -49,17 +49,9 @@ export const validatePhone = (value, isOptional = false) => {
   if (!contactVal) {
     return isOptional ? "" : "Phone number is required";
   }
-  const isSriLankanPrefix = contactVal.startsWith("+94");
-  if (isSriLankanPrefix) {
-    const lkRegex = /^\+94\d{9}$/;
-    if (!lkRegex.test(contactVal)) return "Sri Lanka number must be +94 followed by 9 digits";
-  } else {
-    const phoneObj = parsePhoneNumberFromString(contactVal);
-    if (!phoneObj || !phoneObj.isValid()) return "Enter a valid phone number";
-    if (phoneObj.country === "LK") {
-      const lkRegex = /^\+94\d{9}$/;
-      if (!lkRegex.test(contactVal)) return "Sri Lanka number must be +94 followed by 9 digits";
-    }
+  const phoneObj = parsePhoneNumberFromString(contactVal, "LK");
+  if (!phoneObj || !phoneObj.isValid()) {
+    return "Enter a valid phone number";
   }
   return "";
 };

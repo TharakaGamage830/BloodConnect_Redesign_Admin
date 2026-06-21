@@ -102,5 +102,15 @@ export const authService = {
   resetPassword: async (password, resetToken) => {
     const response = await api.post('/auth/reset-password', { password, resetToken });
     return response.data;
-  }
+  },
+
+  getDistricts: async () => {
+    const response = await api.get('/auth/districts');
+    return response.data;
+  },
+
+  getBloodGroups: async () => {
+    const response = await api.get('/auth/blood-groups');
+    return response.data;
+  },
 };
