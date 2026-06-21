@@ -1,11 +1,6 @@
 import parsePhoneNumberFromString from "libphonenumber-js";
 
-const SriLankanDistricts = [
-  'Ampara', 'Anuradhapura', 'Badulla', 'Batticaloa', 'Colombo', 'Galle', 'Gampaha', 'Hambantota',
-  'Jaffna', 'Kalutara', 'Kandy', 'Kegalle', 'Kilinochchi', 'Kurunegala', 'Mannar', 'Matale',
-  'Matara', 'Monaragala', 'Mullaitivu', 'Nuwara Eliya', 'Polonnaruwa', 'Puttalam', 'Ratnapura',
-  'Trincomalee', 'Vavuniya'
-];
+
 
 export const validateName = (value, fieldLabel = "Name") => {
   const nameTrimmed = (value || "").trim();
@@ -118,8 +113,7 @@ export const validationRules = {
   },
 
   district: (value) => {
-    if (!value) return 'District selection is required';
-    if (!SriLankanDistricts.includes(value)) return 'Please select a valid Sri Lankan district';
+    if (!value || !value.trim()) return 'District selection is required';
     return null;
   },
 
