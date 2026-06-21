@@ -1,9 +1,9 @@
 import React from "react";
-import { useUser } from "../context/UserContext";
+import { useAdmin } from "../context/AdminContext";
 import Layout from "./Layout";
 
 const LayoutWrapper = ({ children }) => {
-  const { user } = useUser();
+  const { user } = useAdmin();
 
   if (!user) return children; // or redirect to login
 

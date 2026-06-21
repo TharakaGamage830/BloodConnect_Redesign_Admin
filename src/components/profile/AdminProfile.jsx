@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../../services/authService';
+import { adminService } from '../../services/adminService';
+import { toast } from 'react-toastify';
 import { 
   ArrowLeft, 
   User, 
@@ -14,11 +16,14 @@ import {
   Save,
   X,
   CheckCircle,
-  Clock
+  Clock,
+  Camera
 } from 'lucide-react';
-import './UserProfile.css';
+import './AdminProfile.css';
 
-const UserProfile = () => {
+const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:3000';
+
+const AdminProfile = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -26,12 +31,41 @@ const UserProfile = () => {
   const [editData, setEditData] = useState({});
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const fileInputRef = useRef(null);
+
+  const handleProfilePictureUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Only JPG and PNG images are allowed.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image must be smaller than 5MB.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('profilePicture', file);
+
+    try {
+      const result = await adminService.uploadProfilePicture(formData);
+      toast.success('Profile picture updated!');
+      setUser(prev => ({ ...prev, profilePicture: result.profilePicture }));
+      localStorage.setItem('userProfilePicture', result.profilePicture);
+    } catch (err) {
+      console.error('Error uploading profile picture:', err);
+      toast.error('Failed to upload profile picture.');
+    }
+  };
 
   useEffect(() => {
-    fetchUserProfile();
+    fetchAdminProfile();
   }, []);
 
-  const fetchUserProfile = async () => {
+  const fetchAdminProfile = async () => {
     try {
       setLoading(true);
       const profile = await authService.getProfile();
@@ -70,7 +104,7 @@ const UserProfile = () => {
       setSaving(true);
       setMessage('');
       await authService.updateProfile(editData);
-      await fetchUserProfile();
+      await fetchAdminProfile();
       setIsEditing(false);
       setMessage('Profile updated successfully!');
       setTimeout(() => setMessage(''), 3000);
@@ -228,18 +262,53 @@ const UserProfile = () => {
             textAlign: 'center'
           }}>
             {/* Avatar */}
-            <div style={{
-              width: '8rem',
-              height: '8rem',
-              background: 'linear-gradient(135deg, #fecaca 0%, #dc2626 100%)',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 1.5rem',
-              boxShadow: '0 10px 25px -5px rgba(220, 38, 38, 0.3)'
-            }}>
-              <User style={{ width: '4rem', height: '4rem', color: 'white' }} />
+            <div 
+              style={{
+                width: '8rem',
+                height: '8rem',
+                background: user.profilePicture ? 'transparent' : 'linear-gradient(135deg, #fecaca 0%, #dc2626 100%)',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 1.5rem',
+                boxShadow: '0 10px 25px -5px rgba(220, 38, 38, 0.3)',
+                position: 'relative',
+                cursor: 'pointer',
+                overflow: 'hidden'
+              }}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {user.profilePicture ? (
+                <img 
+                  src={`${API_BASE}${user.profilePicture}`} 
+                  alt="Profile" 
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              ) : (
+                <User style={{ width: '4rem', height: '4rem', color: 'white' }} />
+              )}
+              {/* Camera overlay */}
+              <div style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                background: 'rgba(0,0,0,0.55)',
+                padding: '0.35rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <Camera style={{ width: '1rem', height: '1rem', color: 'white' }} />
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/jpg,image/png"
+                style={{ display: 'none' }}
+                onChange={handleProfilePictureUpload}
+              />
             </div>
 
             {/* Name */}
@@ -635,4 +704,4 @@ const UserProfile = () => {
   );
 };
 
-export default UserProfile;
+export default AdminProfile;

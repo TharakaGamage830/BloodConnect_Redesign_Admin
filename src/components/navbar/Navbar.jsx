@@ -1,17 +1,18 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Settings, LogOut, User, HeartPulse, Menu, Bell, ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useUser } from "../../context/UserContext";
+import { useAdmin } from "../../context/AdminContext";
+import { adminService } from "../../services/adminService";
 import "./Navbar.css";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:3000';
 
 const Navbar = ({ onMobileMenuToggle }) => {
   const navigate = useNavigate();
-  const { user, logout } = useUser();
+  const { user, logout } = useAdmin();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [notifications] = useState([
-    
-  ]);
+  const [notifications, setNotifications] = useState([]);
   
   const profileMenuRef = useRef(null);
   const notificationRef = useRef(null);
@@ -31,6 +32,31 @@ const Navbar = ({ onMobileMenuToggle }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Fetch real notifications from backend
+  const fetchNotifications = useCallback(async () => {
+    try {
+      const data = await adminService.getNotifications();
+      setNotifications(data.notifications || []);
+    } catch (err) {
+      // Silently fail
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchNotifications();
+    const interval = setInterval(fetchNotifications, 30000);
+    return () => clearInterval(interval);
+  }, [fetchNotifications]);
+
+  const handleMarkAsRead = async (notificationId) => {
+    try {
+      await adminService.markNotificationAsRead(notificationId);
+      fetchNotifications();
+    } catch (err) {
+      console.error('Error marking notification as read:', err);
+    }
+  };
+
   const handleSettingsClick = () => {
     setShowProfileMenu(false);
     navigate("/settings");
@@ -46,7 +72,8 @@ const Navbar = ({ onMobileMenuToggle }) => {
     navigate("/profile");
   };
 
-  const unreadCount = notifications.filter(n => n.unread).length;
+  const unreadCount = notifications.filter(n => !n.isRead).length;
+  const profilePicUrl = user?.profilePicture ? `${API_BASE}${user.profilePicture}` : null;
 
   return (
     <nav className="navbar">
@@ -98,21 +125,27 @@ const Navbar = ({ onMobileMenuToggle }) => {
                     <span className="notification-count">{unreadCount} new</span>
                   </div>
                   <div className="notification-list">
-                    {notifications.map((notif) => (
-                      <div
-                        key={notif.id}
-                        className={`notification-item ${notif.unread ? 'unread' : ''}`}
-                      >
-                        <div className="notification-content">
-                          <p className="notification-message">{notif.message}</p>
-                          <span className="notification-time">{notif.time}</span>
-                        </div>
-                        {notif.unread && <div className="notification-dot" />}
+                    {notifications.length === 0 ? (
+                      <div className="notification-empty" style={{ padding: '2rem', textAlign: 'center', color: '#9ca3af' }}>
+                        No notifications yet
                       </div>
-                    ))}
-                  </div>
-                  <div className="notification-footer">
-                    <button className="view-all-btn">View All</button>
+                    ) : (
+                      notifications.slice(0, 10).map((notif) => (
+                        <div
+                          key={notif._id}
+                          className={`notification-item ${!notif.isRead ? 'unread' : ''}`}
+                          onClick={() => handleMarkAsRead(notif._id)}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <div className="notification-content">
+                            <p className="notification-message" style={{ fontWeight: !notif.isRead ? '600' : '400' }}>{notif.title || notif.message}</p>
+                            <p style={{ fontSize: '0.8rem', color: '#6b7280', margin: '0.25rem 0' }}>{notif.message}</p>
+                            <span className="notification-time">{new Date(notif.createdAt).toLocaleString()}</span>
+                          </div>
+                          {!notif.isRead && <div className="notification-dot" />}
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               )}
@@ -136,7 +169,11 @@ const Navbar = ({ onMobileMenuToggle }) => {
                 aria-label="Profile menu"
               >
                 <div className="profile-picture">
-                  <User size={20} />
+                  {profilePicUrl ? (
+                    <img src={profilePicUrl} alt="Profile" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                  ) : (
+                    <User size={20} />
+                  )}
                 </div>
                 <ChevronDown
                   size={16}
@@ -149,7 +186,11 @@ const Navbar = ({ onMobileMenuToggle }) => {
                 <div className="profile-dropdown">
                   <div className="profile-dropdown-header">
                     <div className="profile-dropdown-avatar">
-                      <User size={24} />
+                      {profilePicUrl ? (
+                        <img src={profilePicUrl} alt="Profile" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                      ) : (
+                        <User size={24} />
+                      )}
                     </div>
                     <div className="profile-dropdown-info">
                       <div className="profile-dropdown-name">

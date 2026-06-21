@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
-import { useUser } from './UserContext';
+import { useAdmin } from './AdminContext';
 import { AlertCircle, X, MapPin, Droplets, Calendar } from 'lucide-react';
 
 const SocketContext = createContext();
@@ -11,7 +11,7 @@ const SOCKET_URL = import.meta.env.VITE_API_BASE_URL
 
 export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
-  const { user } = useUser();
+  const { user } = useAdmin();
   const [activeAlerts, setActiveAlerts] = useState([]);
 
   useEffect(() => {

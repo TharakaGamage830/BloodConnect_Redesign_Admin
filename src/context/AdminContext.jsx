@@ -1,9 +1,9 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
 import { toast } from "react-toastify";
 
-export const UserContext = createContext();
+export const AdminContext = createContext();
 
-export const UserProvider = ({ children }) => {
+export const AdminProvider = ({ children }) => {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -15,6 +15,7 @@ export const UserProvider = ({ children }) => {
     const storedName = localStorage.getItem("userName");
     const storedDistrict = localStorage.getItem("userDistrict");
     const storedBloodGroup = localStorage.getItem("userBloodGroup");
+    const storedProfilePicture = localStorage.getItem("userProfilePicture");
 
     // Check if values are valid (not null, not "undefined" string, not empty)
     if (storedRole && 
@@ -31,7 +32,8 @@ export const UserProvider = ({ children }) => {
         token: storedToken,
         name: storedName,
         district: storedDistrict || null,
-        bloodGroup: storedBloodGroup || null
+        bloodGroup: storedBloodGroup || null,
+        profilePicture: storedProfilePicture || null
       };
       setUser(storedUser);
     } else {
@@ -58,9 +60,10 @@ export const UserProvider = ({ children }) => {
       role: userData.role,
       email: userData.email,
       token: userData.token,
-      name: userData.name || userData.username || "User",
+      name: userData.name || userData.username || "Admin",
       district: userData.district || null,
-      bloodGroup: userData.bloodGroup || null
+      bloodGroup: userData.bloodGroup || null,
+      profilePicture: userData.profilePicture || null
     };
 
     setUser(formattedUser);
@@ -73,6 +76,7 @@ export const UserProvider = ({ children }) => {
     localStorage.setItem("userName", formattedUser.name);
     if (formattedUser.district) localStorage.setItem("userDistrict", formattedUser.district);
     if (formattedUser.bloodGroup) localStorage.setItem("userBloodGroup", formattedUser.bloodGroup);
+    if (formattedUser.profilePicture) localStorage.setItem("userProfilePicture", formattedUser.profilePicture);
   };
 
   const logout = () => {
@@ -81,10 +85,10 @@ export const UserProvider = ({ children }) => {
   };
 
   return (
-    <UserContext.Provider value={{ user, setUser, login, logout }}>
+    <AdminContext.Provider value={{ user, setUser, login, logout }}>
       {children}
-    </UserContext.Provider>
+    </AdminContext.Provider>
   );
 };
 
-export const useUser = () => useContext(UserContext);
+export const useAdmin = () => useContext(AdminContext);

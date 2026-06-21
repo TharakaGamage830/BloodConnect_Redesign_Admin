@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Lock, User, Bell, Shield, Eye, EyeOff, Save, X, ArrowLeft} from 'lucide-react';
-import { userService } from '../../services/userService';
+import { adminService } from '../../services/adminService';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
-const UserSettings = () => {
+const AdminSettings = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -48,12 +48,12 @@ const UserSettings = () => {
   ];
 
   useEffect(() => {
-    fetchUserSettings();
+    fetchAdminSettings();
   }, []);
 
-  const fetchUserSettings = async () => {
+  const fetchAdminSettings = async () => {
     try {
-      const data = await userService.getSettings();
+      const data = await adminService.getSettings();
       setProfileData(data.profile);
       setNotificationSettings(data.notifications);
       setPrivacySettings(data.privacy);
@@ -89,7 +89,7 @@ const UserSettings = () => {
 
     try {
       setLoading(true);
-      await userService.changePassword(passwordData);
+      await adminService.changePassword(passwordData);
       showMessage('success', 'Password changed successfully');
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (error) {
@@ -102,7 +102,7 @@ const UserSettings = () => {
   const handleProfileUpdate = async () => {
     try {
       setLoading(true);
-      await userService.updateProfile(profileData);
+      await adminService.updateProfile(profileData);
       showMessage('success', 'Profile updated successfully');
     } catch (error) {
       showMessage('error', error.response?.data?.message || 'Failed to update profile');
@@ -114,7 +114,7 @@ const UserSettings = () => {
   const handleNotificationUpdate = async () => {
     try {
       setLoading(true);
-      await userService.updateNotificationSettings(notificationSettings);
+      await adminService.updateNotificationSettings(notificationSettings);
       showMessage('success', 'Notification settings updated');
     } catch (error) {
       showMessage('error', 'Failed to update notification settings');
@@ -126,7 +126,7 @@ const UserSettings = () => {
   const handlePrivacyUpdate = async () => {
     try {
       setLoading(true);
-      await userService.updatePrivacySettings(privacySettings);
+      await adminService.updatePrivacySettings(privacySettings);
       showMessage('success', 'Privacy settings updated');
     } catch (error) {
       showMessage('error', 'Failed to update privacy settings');
@@ -740,4 +740,4 @@ const UserSettings = () => {
   );
 };
 
-export default UserSettings;
+export default AdminSettings;

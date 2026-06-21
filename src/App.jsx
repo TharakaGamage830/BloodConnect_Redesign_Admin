@@ -5,8 +5,8 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 import LayoutWrapper from './layout/LayoutWrapper';
-import { useUser } from "./context/UserContext";
-import UserSettings from './components/settings/UserSettings';
+import { useAdmin } from "./context/AdminContext";
+import AdminSettings from './components/settings/AdminSettings';
 import AdminLogin from './components/login/AdminLogin';
 import ForgotPassword from './components/login/ForgotPassword';
 
@@ -16,7 +16,7 @@ import AdminEventManagement from './pages/admin/AdminEventManagement';
 import AdminOverview from './pages/admin/AdminOverview';
 import AdminReportGeneration from './pages/admin/AdminReportGeneration';
 import AdminAuditLogs from './pages/admin/AdminAuditLogs';
-import UserProfile from './components/profile/UserProfile';
+import AdminProfile from './components/profile/AdminProfile';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, userRole }) => {
@@ -32,7 +32,7 @@ const ProtectedRoute = ({ children, userRole }) => {
 };
 
 function App() {
-  const { user } = useUser();
+  const { user } = useAdmin();
   const userRole = user?.role || localStorage.getItem("userRole") || null;
 
   return (
@@ -46,12 +46,12 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/settings" element={
             <ProtectedRoute userRole={userRole}>
-              <LayoutWrapper><UserSettings /></LayoutWrapper>
+              <LayoutWrapper><AdminSettings /></LayoutWrapper>
             </ProtectedRoute>
           } />
           <Route path="/profile" element={
             <ProtectedRoute userRole={userRole}>
-              <LayoutWrapper><UserProfile /></LayoutWrapper>
+              <LayoutWrapper><AdminProfile /></LayoutWrapper>
             </ProtectedRoute>
           } />
 

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { authService } from '../../services/authService';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { Eye, EyeOff, Mail, Lock, Droplets, LogIn, ArrowRight, AlertCircle, ArrowLeft, ShieldAlert } from 'lucide-react';
-import { useUser } from "../../context/UserContext";
+import { useAdmin } from "../../context/AdminContext";
 import './Login.css';
 import { validateField } from '../../utils/validation';
 
@@ -16,7 +16,7 @@ const AdminLogin = () => {
   const [focusedInput, setFocusedInput] = useState(null);
   
   const navigate = useNavigate();
-  const { login, setUser } = useUser();
+  const { login, setUser } = useAdmin();
   const isMobile = useMediaQuery('(max-width: 768px)');
   const containerRef = useRef(null);
   const mouseTimeoutRef = useRef(null);
